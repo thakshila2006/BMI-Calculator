@@ -2,18 +2,19 @@ name: Build BMI Calculator Android APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: ["main", "master"]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -22,6 +23,25 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install stable Android SDK packages
+        run: |
+          SDK="$ANDROID_HOME"
+          mkdir -p "$SDK/tools"
+          rm -rf "$SDK/tools"
+          ln -s "$SDK/cmdline-tools/latest" "$SDK/tools"
+
+          yes | sdkmanager --licenses
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;36.0.0"
+
+          echo "android.sdk_path = $SDK" >> buildozer.spec
+          echo "android.skip_update = True" >> buildozer.spec
 
       - name: Install system dependencies
         run: |

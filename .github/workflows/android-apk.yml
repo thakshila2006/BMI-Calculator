@@ -36,6 +36,13 @@ jobs:
             "platforms;android-35" \
             "build-tools;36.0.0"
 
+      - name: Create legacy SDK tools path for Buildozer
+        run: |
+          SDK="$ANDROID_HOME"
+          CMDLINE_TOOLS_DIR="$(find "$SDK/cmdline-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -n "$CMDLINE_TOOLS_DIR"
+          ln -sfn "$CMDLINE_TOOLS_DIR" "$SDK/tools"
+          test -x "$SDK/tools/bin/sdkmanager"
       - name: Configure Buildozer SDK
         run: |
           python - <<'PY'

@@ -25,23 +25,39 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
-      - name: Install stable Android SDK packages
+      - name: Install Android SDK packages
         run: |
-          SDK="$ANDROID_HOME"
-          mkdir -p "$SDK/tools"
-          rm -rf "$SDK/tools"
-          ln -s "$SDK/cmdline-tools/latest" "$SDK/tools"
-
           yes | sdkmanager --licenses
           sdkmanager \
-            "platform-tools" \
             "platforms;android-35" \
             "build-tools;36.0.0"
 
-          echo "android.sdk_path = $SDK" >> buildozer.spec
-          echo "android.skip_update = True" >> buildozer.spec
+      - name: Configure Buildozer SDK
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          path = Path("buildozer.spec")
+          content = path.read_text()
+          marker = "android.build_tools_version = 36.0.0\n"
+
+          if marker not in content:
+              raise SystemExit("Build tools configuration not found")
+
+          content = content.replace(
+              marker,
+              marker
+              + f"android.sdk_path = {os.environ['ANDROID_HOME']}\n"
+              + "android.skip_update = True\n",
+              1
+          )
+          path.write_text(content)
+          PY
 
       - name: Install system dependencies
         run: |

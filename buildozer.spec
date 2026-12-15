@@ -5,7 +5,7 @@ package.domain = org.healthtools
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,ttf,txt,md
 version = 1.0.0
-requirements = python3==3.11.5,kivy==2.3.1,pyjnius==1.6.1
+requirements = python3,kivy,pyjnius
 orientation = portrait
 fullscreen = 0
 android.api = 35
